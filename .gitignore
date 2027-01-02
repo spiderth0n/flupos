@@ -52,3 +52,5 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# Firebase templates (placeholders only)
+!android/app/google-services.example.json

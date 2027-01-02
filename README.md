@@ -1,233 +1,113 @@
-# Flutter POS
+# flupos
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-orange)](./LICENSE)
 [![Made with Flutter](https://img.shields.io/badge/made%20with-Flutter-blue)](https://flutter.dev/)
 
-> 🚀 This project is the base model of [Zirel POS](https://zirelpos.com/). If you want a ready-to-use, feature-complete POS app, you might want to check it out, it's free, no card required.
+**An offline-first point-of-sale app you can deploy, white-label and extend.**
+flupos runs on Android, iOS, Windows, macOS, Linux and the web from one Flutter codebase. It keeps selling when the internet drops, syncs to your own Firebase project when it returns, and prints receipts on ESC/POS thermal printers.
 
-A Point of Sale (POS) application built with Flutter, demonstrating **Clean Architecture** principles and **offline-first** design patterns. This project serves as a learning resource and reference implementation for building Flutter apps with proper architecture and automatic data synchronization between local storage (SQLite) and cloud database (Firestore).
-
-The app prioritizes local-first operations, storing all data in SQLite and automatically syncing with Firestore when online. When offline, all user actions (create, update, delete) are recorded as `QueuedActions` in the local database and automatically executed in sequence when internet connectivity is restored.
-
-<br/>
 <p align="left">
-  <img src="docs/screenshoot_2.jpeg" alt="Image 2" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_1.jpeg" alt="Image 1" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_3.jpeg" alt="Image 2" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_4.jpeg" alt="Image 2" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_5.jpeg" alt="Image 2" height="350">
+  <img src="docs/screenshoot_2.jpeg" alt="POS screen" height="350">
+  <img src="docs/screenshoot_1.jpeg" alt="Products screen" height="350">
+  <img src="docs/screenshoot_3.jpeg" alt="Transactions screen" height="350">
+  <img src="docs/screenshoot_4.jpeg" alt="Transaction detail" height="350">
+  <img src="docs/screenshoot_5.jpeg" alt="Account screen" height="350">
 </p>
 
-## Demo APK
+## Who it's for
 
-[Download Demo APK](https://github.com/elrizwiraswara/flutter_pos/releases)
+- **Shops and small businesses** that want a POS they own and host in their own Firebase project.
+- **Agencies and freelancers** who deliver branded POS apps to clients without starting from scratch.
+- **Flutter teams** who want a production-shaped Clean Architecture codebase with offline sync already solved.
 
 ## Features
 
-### Core Functionality
+- **Sales**: cart-based checkout, payment amount and change, customer name, transaction history and detail.
+- **Products**: create, edit and delete products with photos, stock and price; search and paginated lists.
+- **Offline-first**: every read and write goes to local SQLite first. Offline changes are stored as queued actions and replayed in order when connectivity returns.
+- **Cloud sync**: two-way sync between SQLite and Cloud Firestore, with product images in Firebase Storage.
+- **Receipt printing**: USB, Bluetooth, BLE and network ESC/POS printers; 58 mm, 72 mm and 80 mm paper.
+- **Sign-in**: Firebase Authentication with Google Sign-In; profile management.
+- **White-label ready**: app name, receipt header and footer line set at build time (see [Configuration](docs/configuration.md)).
+- **UI**: Material Design 3, light and dark themes, reusable widget kit.
+- **Codebase**: Clean Architecture, Riverpod notifiers, GoRouter, dependency injection, unit tests for data and domain layers.
 
-- **Product Management**: Full CRUD operations for products with image upload support
-- **Sales Transactions**: POS interface with cart management and transaction history
-- **Thermal Receipt Printing**: Print transaction receipts via USB, Bluetooth, BLE, or network printers with configurable paper sizes (58mm, 72mm, 80mm)
-- **User Authentication**: Firebase Authentication with Google Sign-In integration
-- **Account Management**: User profile management and settings
+## Quickstart
 
-### Technical Implementation
+Requirements: Flutter (Dart SDK ^3.8.1) and a Firebase project.
 
-- **Offline-First Architecture**: Works seamlessly without internet connection
-- **Automatic Data Sync**: SQLite ↔ Firestore bidirectional synchronization
-- **Queued Actions**: Automatic retry mechanism for offline operations (create, update, delete)
-- **Clean Architecture**: Separation between presentation, domain, and data layers
-- **State Management**: Riverpod (migrated from Provider) for safer, more testable state management
-- **Dependency Injection**: Centralized DI setup for better code organization
-- **Unit Testing**: Tests for datasources, repositories, and use cases
-- **Material Design 3**: Material design 3 and Dark & Light theme switching support
-- **Customizable Theming**: Adjustable colors and typography
-- **Multi-Platform**: Supports Android, iOS, Windows, macOS, and Linux
-- **Error Handling**: User-friendly error messages and states
-- **Reusable Widgets**: Custom UI components for consistent design
+```sh
+git clone https://github.com/spiderth0n/flupos.git
+cd flupos
+flutter pub get
+
+# 1. Generate Firebase config for YOUR Firebase project
+dart pub global activate flutterfire_cli
+flutterfire configure
+
+# 2. Create config.json from the example and set your Google web client ID
+cp config.example.json config.json
+
+# 3. Run
+flutter run --dart-define-from-file config.json
+```
+
+Then enable Google sign-in, Firestore and Storage in Firebase and apply the rules and indexes in [docs/configuration.md](docs/configuration.md).
+Without `lib/firebase_options.dart` the app does not compile; the template is [`lib/firebase_options.example.dart`](lib/firebase_options.example.dart).
+
+## Documentation
+
+| Guide | What it covers |
+| ----- | -------------- |
+| [Getting started](docs/getting-started.md) | Install, Firebase setup, first run on each platform |
+| [Configuration](docs/configuration.md) | `config.json`, branding, locale and currency, Firebase rules and indexes |
+| [Architecture](docs/architecture.md) | Layers, offline sync, queued actions, printing |
+| [Deployment](docs/deployment.md) | Release builds, signing, white-label checklist |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+| [Contributing](CONTRIBUTING.md) | How to propose changes |
+| [Security](SECURITY.md) | Reporting issues and deployment hardening |
+
+Agent guides kept at the repo root: [CLAUDE.md](CLAUDE.md) (conventions), [UI.md](UI.md), [DATABASE.md](DATABASE.md), [WORKFLOW.md](WORKFLOW.md).
 
 ## Architecture
 
 <img src="docs/architecture.png" alt="Architecture">
 
-## Project Structure
-
 ```
-flutter_pos/
-├── lib/
-│   ├── app/                          # Application setup and configuration
-│   │   ├── di/                       # Dependency injection
-│   │   ├── error/                    # Error handling
-│   │   └── routes/                   # App routing and navigation
-│   │
-│   ├── core/                         # Core utilities and shared resources
-│   │   ├── assets/                   # Asset management
-│   │   ├── common/                   # Common utilities (Result wrapper)
-│   │   ├── constants/                # App constants
-│   │   ├── extensions/               # Dart extensions
-│   │   ├── locale/                   # Localization
-│   │   ├── services/                 # Core services
-│   │   │   ├── connectivity/         # Network connectivity checking
-│   │   │   ├── database/             # Local database service (sqflite)
-│   │   │   ├── info/                 # Device info service
-│   │   │   ├── logger/               # Error logging service
-│   │   │   └── printer/              # Thermal printer service
-│   │   ├── themes/                   # App theming (colors, sizes, themes)
-│   │   ├── usecase/                  # Base usecase interface
-│   │   └── utilities/                # Helper utilities (formatters, loggers, etc.)
-│   │
-│   ├── data/                         # Data layer
-│   │   ├── datasources/              # Data sources
-│   │   │   ├── interfaces/           # Datasource interfaces
-│   │   │   ├── local/                # Local datasources (sqflite)
-│   │   │   └── remote/               # Remote datasources (Firestore, Firebase Auth)
-│   │   ├── models/                   # Data models with JSON serialization
-│   │   └── repositories/             # Repository implementations
-│   │
-│   ├── domain/                       # Domain layer (Business logic)
-│   │   ├── entities/                 # Business entities
-│   │   ├── repositories/             # Repository interfaces
-│   │   └── usecases/                 # Use cases (business logic operations)
-│   │
-│   ├── presentation/                 # Presentation layer (UI)
-│   │   ├── providers/                # State management (Riverpod)
-│   │   │   ├── account/              # Account-related state
-│   │   │   ├── auth/                 # Authentication state
-│   │   │   ├── home/                 # Home screen state
-│   │   │   ├── main/                 # Main navigation state
-│   │   │   ├── products/             # Products management state
-│   │   │   ├── theme/                # Theme state
-│   │   │   └── transactions/         # Transactions state
-│   │   ├── screens/                  # UI screens
-│   │   │   ├── account/              # Account screens
-│   │   │   ├── auth/                 # Authentication screens
-│   │   │   ├── error/                # Error screens
-│   │   │   ├── home/                 # Home/POS screen
-│   │   │   ├── main/                 # Main navigation screen
-│   │   │   ├── products/             # Product management screens
-│   │   │   └── transactions/         # Transaction history screens
-│   │   └── widgets/                  # Reusable UI components
-│   │
-│   ├── firebase_options.dart         # Firebase configuration
-│   └── main.dart                     # App entry point
-│
-├── test/                             # Unit and widget tests
-│   ├── core/services/                # Service tests
-│   ├── data/                         # Data layer tests
-│   │   ├── datasources/              # Datasource tests
-│   │   └── repositories/             # Repository tests
-│   ├── domain/usecases/              # Usecase tests
-│   └── presentation/screens/         # Screen tests
-│
-├── assets/                           # Static assets
-├── android/                          # Android platform files
-├── ios/                              # iOS platform files
-├── linux/                            # Linux platform files
-├── macos/                            # macOS platform files
-├── web/                              # Web platform files
-├── windows/                          # Windows platform files
-│
-├── analysis_options.yaml             # Dart analyzer configuration
-├── pubspec.yaml                      # Package dependencies
-└── README.md                         # Project documentation
+lib/
+├── app/            # App root, dependency injection, routing
+├── core/           # Services (database, connectivity, printer), themes, utilities, constants
+├── data/           # Datasources (local SQLite, remote Firestore), models, repository implementations
+├── domain/         # Entities, repository interfaces, usecases
+└── presentation/   # Riverpod providers, screens, reusable widgets
 ```
 
-## Getting Started
-
-### Prerequisites
-
-- [Flutter](https://flutter.dev/docs/get-started/install)
-- [Dart](https://dart.dev/get-dart)
-- Firebase account for backend services
-
-### Installation
-
-1. **Clone the repository:**
-
-   ```sh
-   git clone https://github.com/elrizwiraswara/flutter_pos.git
-   cd flutter_pos
-   ```
-
-2. **Install dependencies:**
-
-   ```sh
-   flutter pub get
-   ```
-
-3. **Set up Firebase:**
-   - Create a new project on [Firebase](https://firebase.google.com/).
-   - Follow the instructions to add Firebase to your Flutter app [here](https://firebase.google.com/docs/flutter/setup).
-   - Enable google authentication provider
-   - Update cloud firestore rules to allow read write operation
-     <br/>
-
-   ```
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /{document=**} {
-         allow read, write: if request.auth != null;
-       }
-     }
-   }
-   ```
-
-   - Add cloud firestore indexes to enable query
-     <br/>
-     <img src="docs/firestore_indexes.png" alt="Cloud Firestore Indexes" width=800px>
-     <br/>
-     <br/>
-   - Update firebase storage rules to allow read write operation
-     <br/>
-
-   ```
-   service firebase.storage {
-     match /b/{bucket}/o {
-       match /{allPaths=**} {
-         allow read, write: if request.auth != null;
-       }
-     }
-   }
-   ```
-
-4. **Set up your `config.json` file**
-   <br/> `GOOGLE_SERVER_CLIENT_ID` is `Web client ID` that you can get from your Firebase Google sign-in method provider
-
-   ```
-   {
-     "GOOGLE_SERVER_CLIENT_ID": "xxxxxxxxxxxxx.apps.googleusercontent.com"
-   }
-   ```
-
-5. **Run the application:**
-   ```sh
-   flutter run --dart-define-from-file config.json
-   ```
-
-### Test
-
-To test the application, run the following command:
+## Tests
 
 ```sh
-flutter test --coverage
+flutter analyze --no-fatal-infos
+flutter test
 ```
 
-To view the test coverage you can use `genhtml` or [test_cov_console](https://pub.dev/packages/test_cov_console)
+The local database tests need the system SQLite library (`libsqlite3`), and some `PingService` tests run the system `ping` command against 8.8.8.8, so they need `ping` plus outbound ICMP.
 
-## AI Agent Guidelines
+## Editions and licensing
 
-This project includes documentation files designed for AI coding agents (e.g., Claude Code) to keep code consistent when modifying the project:
+The source is MIT licensed (see [LICENSE](LICENSE)), which allows commercial use, modification and resale as long as the copyright notice is kept.
+Commercial editions below are **placeholders**; prices and terms are not set.
 
-- [`CLAUDE.md`](CLAUDE.md) — Project conventions (architecture, naming, code style)
-- [`UI.md`](UI.md) — UI reference (layouts, components, design specs)
-- [`DATABASE.md`](DATABASE.md) — Database schema reference (tables, columns)
-- [`WORKFLOW.md`](WORKFLOW.md) — Git workflow (commits, branches, PRs)
+| Edition (placeholder) | Includes | Price |
+| --------------------- | -------- | ----- |
+| Community | Source under MIT | Free |
+| Commercial (placeholder) | White-label setup help, deployment support | TBD |
+| Agency (placeholder) | Multi-client use, priority support | TBD |
 
-## Contributing
+## Credits
 
-Contributions are welcome! Please open an issue or submit a pull request for any bugs, feature requests, or improvements.
+flupos is based on the open-source Flutter POS project by Elriz Wiraswara, used under the MIT License. The original copyright notice is kept in [LICENSE](LICENSE).
 
-## License
+## What's next?
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+- New here? Start with [Getting started](docs/getting-started.md).
+- Rebranding for a client? See [Configuration](docs/configuration.md#branding) and the [Deployment](docs/deployment.md) checklist.
+- Changing code? Read [CLAUDE.md](CLAUDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

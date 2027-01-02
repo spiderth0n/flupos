@@ -6,6 +6,7 @@ import 'package:unified_esc_pos_printer/unified_esc_pos_printer.dart';
 
 import '../../../domain/entities/transaction_entity.dart';
 import '../../common/result.dart';
+import '../../constants/branding.dart';
 import '../../constants/constants.dart';
 import '../../utilities/console_logger.dart';
 import '../../utilities/currency_formatter.dart';
@@ -187,7 +188,7 @@ class PrinterService {
       final ticket = await Ticket.create(paperSize);
 
       ticket.text(
-        'FLUTTER POS',
+        Branding.receiptHeader,
         align: PrintAlign.center,
         style: const PrintTextStyle(
           bold: true,
@@ -195,13 +196,15 @@ class PrinterService {
           width: TextSize.size2,
         ),
       );
-      ticket.text(
-        'https://github.com/elrizwiraswara/flutter_pos',
-        align: PrintAlign.center,
-        style: PrintTextStyle(
-          fontType: FontType.fontB,
-        ),
-      );
+      if (Branding.receiptSubheader.isNotEmpty) {
+        ticket.text(
+          Branding.receiptSubheader,
+          align: PrintAlign.center,
+          style: PrintTextStyle(
+            fontType: FontType.fontB,
+          ),
+        );
+      }
 
       ticket.emptyLines();
 
@@ -340,7 +343,7 @@ class PrinterService {
       ticket.emptyLines(3);
 
       ticket.text(
-        'FLUTTER POS PRINT TEST OK',
+        '${Branding.receiptHeader} PRINT TEST OK',
         align: PrintAlign.center,
         style: const PrintTextStyle(bold: true),
       );

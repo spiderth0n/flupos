@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/di/app_providers.dart';
 import '../../../../core/assets/assets.dart';
+import '../../../../core/constants/branding.dart';
 import '../../../../core/themes/app_sizes.dart';
 import '../../../providers/auth/auth_notifier.dart';
 import '../../../widgets/app_button.dart';
@@ -52,7 +53,7 @@ class _WelcomeMessage extends StatelessWidget {
               ),
             ),
             Text(
-              'Welcome to Flutter POS app',
+              'Welcome to ${Branding.appName}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/assets/assets.dart';
+import '../../../core/constants/branding.dart';
 import '../../../core/themes/app_sizes.dart';
 import '../../../core/utilities/external_launcher.dart';
 
@@ -54,7 +55,7 @@ class _AboutScreenState extends State<AboutScreen> {
               ),
               const SizedBox(height: AppSizes.padding),
               Text(
-                'Flutter POS',
+                Branding.appName,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               Text(

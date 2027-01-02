@@ -1,3 +1,6 @@
 {
-    "GOOGLE_SERVER_CLIENT_ID": "xxxxxxxxxxxxx.apps.googleusercontent.com"
+    "GOOGLE_SERVER_CLIENT_ID": "xxxxxxxxxxxxx.apps.googleusercontent.com",
+    "APP_NAME": "flupos",
+    "RECEIPT_HEADER": "flupos",
+    "RECEIPT_SUBHEADER": ""
 }
