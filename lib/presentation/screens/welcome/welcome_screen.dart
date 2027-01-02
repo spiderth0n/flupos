@@ -2,6 +2,7 @@ import 'package:app_image/app_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/assets/assets.dart';
+import '../../../core/constants/branding.dart';
 import '../../../core/themes/app_sizes.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -36,7 +37,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           Text(
-            'Welcome to Flutter POS app',
+            'Welcome to ${Branding.appName}',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),

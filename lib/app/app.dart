@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/branding.dart';
 import '../core/locale/app_locale.dart';
 import '../presentation/providers/theme/theme_notifier.dart';
 import 'di/app_providers.dart';
@@ -16,7 +17,7 @@ class App extends ConsumerWidget {
     final router = ref.watch(appRoutesProvider).router;
 
     return MaterialApp.router(
-      title: 'Flutter POS',
+      title: Branding.appName,
       theme: theme,
       debugShowCheckedModeBanner: kDebugMode,
       routerConfig: router,
